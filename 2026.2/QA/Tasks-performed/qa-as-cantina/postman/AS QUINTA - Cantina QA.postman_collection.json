@@ -1,0 +1,215 @@
+{
+  "info": {
+    "_postman_id": "91088fc2-c35a-4a42-a66c-0ef616635886",
+    "name": "AS QUINTA - Cantina QA",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "_exporter_id": "60126312",
+    "_collection_link": "https://go.postman.co/collection/60126312-91088fc2-c35a-4a42-a66c-0ef616635886?source=collection_link"
+  },
+  "item": [
+    {
+      "name": "Health",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", function () {\r\n    pm.response.to.have.status(200);\r\n});\r\n\r\npm.test(\"API disponível\", function () {\r\n    const corpo = pm.response.json();\r\n    pm.expect(corpo.status).to.eql(\"UP\");\r\n});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "http://127.0.0.1:8080/api/health",
+          "protocol": "http",
+          "host": [
+            "127",
+            "0",
+            "0",
+            "1"
+          ],
+          "port": "8080",
+          "path": [
+            "api",
+            "health"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Reset Api",
+      "request": {
+        "method": "POST",
+        "header": [],
+        "url": {
+          "raw": "http://localhost:8080/api/reset",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "8080",
+          "path": [
+            "api",
+            "reset"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Listar Produtos",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", function () {\r\n    pm.response.to.have.status(200);\r\n});\r\n\r\npm.test(\"Dados dos produtos\", function () {\r\n    const corpo = pm.response.json();\r\n\r\n    pm.expect(corpo).to.be.an(\"array\");\r\n    pm.expect(corpo.length).to.eql(4);\r\n\r\n    corpo.forEach(function (produto) {\r\n        pm.expect(produto.id).to.be.a(\"number\");\r\n        pm.expect(produto.nome).to.be.a(\"string\");\r\n        pm.expect(produto.preco).to.be.a(\"number\");\r\n        pm.expect(produto.estoque).to.be.a(\"number\");\r\n    });\r\n\r\n    const produto = corpo.find(p => p.id === 1);\r\n\r\n    pm.expect(produto.nome).to.eql(\"Suco\");\r\n    pm.expect(produto.preco).to.eql(10);\r\n    pm.expect(produto.estoque).to.eql(10);\r\n});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "localhost:8080/api/produtos",
+          "host": [
+            "localhost"
+          ],
+          "port": "8080",
+          "path": [
+            "api",
+            "produtos"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Pedido válido",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 201\", function () {\r\n    pm.response.to.have.status(201);\r\n});\r\n\r\npm.test(\"Dados do pedido\", function () {\r\n    const corpo = pm.response.json();\r\n\r\n    pm.expect(corpo.id).to.be.a(\"number\");\r\n    pm.expect(corpo.id).to.be.above(0);\r\n    pm.expect(corpo.produtoId).to.eql(2);\r\n    pm.expect(corpo.quantidade).to.eql(3);\r\n    pm.expect(corpo.subtotal).to.eql(60);\r\n    pm.expect(corpo.desconto).to.eql(6);\r\n    pm.expect(corpo.total).to.eql(54);\r\n});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [],
+        "body": {
+          "mode": "raw",
+          "raw": "{\r\n    \"produtoId\": 2,\r\n    \"quantidade\": 3\r\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "http://localhost:8080/api/pedidos",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "8080",
+          "path": [
+            "api",
+            "pedidos"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Quantidade inválida",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 400\", function () {\r\n    pm.response.to.have.status(400);\r\n});\r\n\r\npm.test(\"Quantidade invalida\", function () {\r\n    const corpo = pm.response.json();\r\n\r\n    pm.expect(corpo.mensagem).to.eql(\"Quantidade deve estar entre 1 e 10.\");\r\n    pm.expect(corpo).to.not.have.property(\"id\");\r\n    pm.expect(corpo).to.not.have.property(\"total\");\r\n});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [],
+        "body": {
+          "mode": "raw",
+          "raw": "{\r\n    \"produtoId\": 1,\r\n    \"quantidade\": 0\r\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "http://localhost:8080/api/pedidos",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "8080",
+          "path": [
+            "api",
+            "pedidos"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Estoque insuficiente",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 409\", function () {\r\n    pm.response.to.have.status(409);\r\n});\r\n\r\npm.test(\"Estoque insuficiente\", function () {\r\n    const corpo = pm.response.json();\r\n\r\n    pm.expect(corpo.mensagem).to.eql(\"Estoque insuficiente.\");\r\n    pm.expect(corpo).to.not.have.property(\"id\");\r\n    pm.expect(corpo).to.not.have.property(\"total\");\r\n});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [],
+        "body": {
+          "mode": "raw",
+          "raw": "{\r\n    \"produtoId\": 3,\r\n    \"quantidade\": 3\r\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "http://localhost:8080/api/pedidos",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "8080",
+          "path": [
+            "api",
+            "pedidos"
+          ]
+        }
+      },
+      "response": []
+    }
+  ]
+}
